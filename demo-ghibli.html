@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Studio Ghibli Filmography</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=IM+Fell+English&display=swap');
+
+        :root {
+            --primary-bg: #f0f4f8;
+            --container-bg: #ffffff;
+            --border-color: #d1e0d7;
+            --header-color: #4a6a5a;
+            --text-color: #333;
+            --subtext-color: #666;
+            --card-bg: #fdfdfd;
+            --card-hover-shadow: rgba(74, 106, 90, 0.15);
+            --card-shadow: rgba(0, 0, 0, 0.05);
+            --skeleton-bg: #e0e0e0;
+        }
+
+        html[data-theme='dark'] {
+            --primary-bg: #2c3e50;
+            --container-bg: #34495e;
+            --border-color: #4a6a5a;
+            --header-color: #a8d5ba;
+            --text-color: #ecf0f1;
+            --subtext-color: #bdc3c7;
+            --card-bg: #3b5266;
+            --card-hover-shadow: rgba(168, 213, 186, 0.2);
+            --card-shadow: rgba(0, 0, 0, 0.2);
+            --skeleton-bg: #4a4a4a;
+        }
+
+        body {
+            background-color: var(--primary-bg);
+            font-family: 'IM Fell English', serif;
+            color: var(--text-color);
+            margin: 0;
+            padding: 2rem;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .ghibli-container {
+            background-color: var(--container-bg);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            padding: 2rem 3rem;
+            max-width: 900px;
+            width: 100%;
+            text-align: center;
+            border: 5px solid var(--border-color);
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+            position: relative;
+        }
+        
+        .theme-switcher {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            cursor: pointer;
+            font-size: 1.5rem;
+            background: var(--primary-bg);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        h1 {
+            color: var(--header-color);
+            font-size: 2.8rem;
+            margin-bottom: 1rem;
+            border-bottom: 2px solid var(--header-color);
+            display: inline-block;
+            padding-bottom: 0.5rem;
+        }
+
+        .film-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 2rem;
+            margin-top: 2.5rem;
+        }
+
+        .film-card {
+            background-color: var(--card-bg);
+            border-radius: 10px;
+            box-shadow: 0 4px 15px var(--card-shadow);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .film-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 28px var(--card-hover-shadow);
+        }
+
+        .film-card img {
+            width: 100%;
+            height: 320px;
+            object-fit: cover;
+        }
+
+        .film-card-content {
+            padding: 1rem;
+            text-align: left;
+        }
+
+        .film-card h2 {
+            color: var(--header-color);
+            font-size: 1.2rem;
+            margin: 0 0 0.5rem 0;
+        }
+
+        .film-card p {
+            font-size: 0.9rem;
+            color: var(--subtext-color);
+            margin: 0;
+        }
+
+        /* Skeleton Loader Styles */
+        .skeleton {
+            background-color: var(--skeleton-bg);
+            border-radius: 10px;
+            opacity: 0.7;
+            animation: pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        .skeleton.image {
+            height: 320px;
+        }
+        .skeleton.title {
+            height: 1.2rem;
+            width: 80%;
+            margin: 1rem 1rem 0.5rem 1rem;
+        }
+        .skeleton.text {
+            height: 0.9rem;
+            width: 50%;
+            margin: 0.5rem 1rem 1rem 1rem;
+        }
+        @keyframes pulse {
+            50% {
+                opacity: .4;
+            }
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0, 0, 0, 0.6);
+            animation: fadeIn 0.4s ease;
+        }
+
+        .modal-content {
+            background-color: var(--container-bg);
+            margin: 5% auto;
+            padding: 2rem;
+            border-radius: 10px;
+            max-width: 700px;
+            width: 90%;
+            position: relative;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            animation: slideIn 0.5s ease;
+        }
+        
+        .close-button {
+            color: #aaa;
+            position: absolute;
+            top: 1rem;
+            right: 1.5rem;
+            font-size: 2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .close-button:hover,
+        .close-button:focus {
+            color: var(--header-color);
+        }
+
+        #modal-banner {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+        }
+
+        #modal-title {
+            color: var(--header-color);
+            font-size: 2.2rem;
+            margin-bottom: 1rem;
+        }
+
+        #modal-description {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: var(--text-color);
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            text-align: left;
+            border-top: 1px solid var(--border-color);
+            padding-top: 1.5rem;
+        }
+
+        .modal-details p {
+            margin: 0;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="ghibli-container">
+        <div id="theme-switcher" class="theme-switcher" title="Toggle Theme">🌙</div>
+        <h1>Ghibli Filmography</h1>
+        <p>A curated collection of films from Studio Ghibli. Click on a card to see more details.</p>
+        <div id="film-grid" class="film-grid">
+            <!-- Skeleton loaders will be injected here -->
+        </div>
+    </div>
+
+    <div id="film-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-button">&times;</span>
+            <img id="modal-banner" src="" alt="Movie Banner">
+            <h2 id="modal-title"></h2>
+            <p id="modal-description"></p>
+            <div class="modal-details">
+                <p><strong>Director:</strong> <span id="modal-director"></span></p>
+                <p><strong>Producer:</strong> <span id="modal-producer"></span></p>
+                <p><strong>Release Date:</strong> <span id="modal-release"></span></p>
+                <p><strong>Running Time:</strong> <span id="modal-running-time"></span> min</p>
+                <p><strong>Rotten Tomatoes:</strong> <span id="modal-rt-score"></span> / 100</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const filmGrid = document.getElementById('film-grid');
+            const modal = document.getElementById('film-modal');
+            const closeModal = document.querySelector('.close-button');
+            const themeSwitcher = document.getElementById('theme-switcher');
+            
+            let filmsData = [];
+
+            function setInitialTheme() {
+                const savedTheme = localStorage.getItem('theme') || 'light';
+                document.documentElement.setAttribute('data-theme', savedTheme);
+                themeSwitcher.textContent = savedTheme === 'dark' ? '☀️' : '🌙';
+            }
+
+            function toggleTheme() {
+                const currentTheme = document.documentElement.getAttribute('data-theme');
+                const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+                document.documentElement.setAttribute('data-theme', newTheme);
+                localStorage.setItem('theme', newTheme);
+                themeSwitcher.textContent = newTheme === 'dark' ? '☀️' : '🌙';
+            }
+
+            function renderSkeletons() {
+                const skeletonHTML = Array(6).fill('').map(() => `
+                    <div class="film-card">
+                        <div class="skeleton image"></div>
+                        <div class="skeleton title"></div>
+                        <div class="skeleton text"></div>
+                    </div>
+                `).join('');
+                filmGrid.innerHTML = skeletonHTML;
+            }
+
+            function renderFilms() {
+                filmGrid.innerHTML = ''; // Clear skeletons
+                filmsData.forEach(film => {
+                    const card = document.createElement('div');
+                    card.className = 'film-card';
+                    card.dataset.filmId = film.id;
+                    
+                    card.innerHTML = `
+                        <img src="${film.image}" alt="${film.title} Poster" loading="lazy">
+                        <div class="film-card-content">
+                            <h2>${film.title}</h2>
+                            <p>Released: ${film.release_date}</p>
+                        </div>
+                    `;
+                    filmGrid.appendChild(card);
+                });
+            }
+
+            renderSkeletons();
+            setInitialTheme();
+
+            fetch('https://ghibliapi.vercel.app/films?limit=50&fields=id,title,image,movie_banner,description,director,producer,release_date,running_time,rt_score')
+                .then(response => {
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    return response.json();
+                })
+                .then(films => {
+                    filmsData = films;
+                    // Use a small timeout to make the skeleton effect noticeable
+                    setTimeout(renderFilms, 500); 
+                })
+                .catch(error => {
+                    filmGrid.innerHTML = '<p>Failed to load films. Please try again later.</p>';
+                    console.error('Error fetching Ghibli films:', error);
+                });
+
+            function showModal(filmId) {
+                const film = filmsData.find(f => f.id === filmId);
+                if (!film) return;
+
+                document.getElementById('modal-banner').src = film.movie_banner;
+                document.getElementById('modal-banner').alt = `${film.title} Banner`;
+                document.getElementById('modal-title').textContent = film.title;
+                document.getElementById('modal-description').textContent = film.description;
+                document.getElementById('modal-director').textContent = film.director;
+                document.getElementById('modal-producer').textContent = film.producer;
+                document.getElementById('modal-release').textContent = film.release_date;
+                document.getElementById('modal-running-time').textContent = film.running_time;
+                document.getElementById('modal-rt-score').textContent = film.rt_score;
+                
+                modal.style.display = 'block';
+            }
+
+            filmGrid.addEventListener('click', (event) => {
+                const card = event.target.closest('.film-card');
+                if (card && card.dataset.filmId) { // Ensure it's not a skeleton
+                    showModal(card.dataset.filmId);
+                }
+            });
+
+            closeModal.addEventListener('click', () => modal.style.display = 'none');
+            window.addEventListener('click', (event) => {
+                if (event.target == modal) modal.style.display = 'none';
+            });
+            themeSwitcher.addEventListener('click', toggleTheme);
+        });
+    </script>
+
+</body>
+</html>

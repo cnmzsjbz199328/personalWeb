@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recreated Dynamic Embed Demo</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=IM+Fell+English&display=swap');
+
+        :root {
+            --primary-bg: #f0f4f8;
+            --container-bg: #ffffff;
+            --border-color: #d1e0d7;
+            --header-color: #4a6a5a;
+            --text-color: #333;
+            --subtext-color: #666;
+            --card-bg: #fdfdfd;
+            --card-hover-shadow: rgba(74, 106, 90, 0.15);
+            --card-shadow: rgba(0, 0, 0, 0.05);
+            --input-bg: #e9efec;
+            --button-bg: #4a6a5a;
+            --button-text: #fff;
+            --button-disabled-bg: #9cb3a4;
+        }
+
+        html[data-theme='dark'] {
+            --primary-bg: #2c3e50;
+            --container-bg: #34495e;
+            --border-color: #4a6a5a;
+            --header-color: #a8d5ba;
+            --text-color: #ecf0f1;
+            --subtext-color: #bdc3c7;
+            --card-bg: #3b5266;
+            --card-hover-shadow: rgba(168, 213, 186, 0.2);
+            --card-shadow: rgba(0, 0, 0, 0.2);
+            --input-bg: #2b3a4a;
+            --button-bg: #a8d5ba;
+            --button-text: #2c3e50;
+            --button-disabled-bg: #5f7d6b;
+        }
+
+        body {
+            background-color: var(--primary-bg);
+            font-family: 'IM Fell English', serif;
+            color: var(--text-color);
+            margin: 0;
+            padding: 2rem;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .ghibli-container {
+            background-color: var(--container-bg);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            padding: 2rem 3rem;
+            max-width: 900px;
+            width: 100%;
+            border: 5px solid var(--border-color);
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+            position: relative;
+        }
+        
+        .theme-switcher {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            cursor: pointer;
+            font-size: 1.5rem;
+            background: var(--primary-bg);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        header {
+            text-align: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        header h1 {
+            color: var(--header-color);
+            font-size: 2.8rem;
+            margin: 0;
+        }
+
+        header p {
+            font-size: 1.1rem;
+            color: var(--subtext-color);
+            margin-top: 0.5rem;
+        }
+
+        #embed-form {
+            display: flex;
+            gap: 1rem;
+        }
+
+        #url-input {
+            flex-grow: 1;
+            padding: 0.8rem 1rem;
+            font-family: 'IM Fell English', serif;
+            font-size: 1.1rem;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            background-color: var(--input-bg);
+            color: var(--text-color);
+        }
+
+        #embed-form button {
+            padding: 0.8rem 1.5rem;
+            font-family: 'IM Fell English', serif;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 8px;
+            background-color: var(--button-bg);
+            color: var(--button-text);
+            cursor: pointer;
+            transition: background-color 0.2s, opacity 0.2s;
+        }
+
+        #embed-form button:disabled {
+            background-color: var(--button-disabled-bg);
+            cursor: wait;
+        }
+
+        #embed-wall {
+            margin-top: 2.5rem;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+
+        .embed-wrapper {
+            position: relative;
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+
+        .embed-wrapper.removing {
+            opacity: 0;
+            transform: scale(0.95);
+        }
+
+        .remove-btn {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            width: 28px;
+            height: 28px;
+            background: var(--button-bg);
+            color: var(--button-text);
+            border: 2px solid var(--container-bg);
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            opacity: 0.8;
+            transition: opacity 0.2s, transform 0.2s;
+        }
+        .remove-btn:hover {
+            opacity: 1;
+            transform: scale(1.1);
+        }
+
+        .embed-card, .link-preview-card {
+            background-color: var(--card-bg);
+            border-radius: 10px;
+            box-shadow: 0 4px 15px var(--card-shadow);
+            overflow: hidden;
+            text-align: left;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .card-header {
+            padding: 0.8rem 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 1.1rem;
+            color: var(--header-color);
+            font-weight: bold;
+        }
+
+        .embed-card .card-content {
+            padding: 1.5rem;
+            background-color: #000;
+        }
+
+        .embed-card iframe {
+            width: 100%;
+            height: 450px;
+            border: none;
+            border-radius: 4px;
+        }
+
+        .link-preview-card {
+            display: flex;
+            align-items: center;
+            padding: 1.5rem;
+            text-decoration: none;
+            color: inherit;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .link-preview-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px var(--card-hover-shadow);
+        }
+
+        .link-preview-img {
+            width: 100px;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-right: 1.5rem;
+            flex-shrink: 0;
+        }
+
+        .link-preview-text h3 {
+            margin: 0 0 0.5rem 0;
+            color: var(--header-color);
+            font-size: 1.3rem;
+        }
+
+        .link-preview-text p {
+            margin: 0 0 0.5rem 0;
+            color: var(--subtext-color);
+            font-size: 1rem;
+        }
+
+        .link-preview-text .url-base {
+            font-size: 0.9rem;
+            color: var(--text-color);
+            opacity: 0.7;
+        }
+
+        .placeholder-text {
+            color: var(--subtext-color);
+            font-style: italic;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+    </style>
+</head>
+<body>
+
+    <main class="ghibli-container">
+        <div id="theme-switcher" class="theme-switcher" title="Toggle Theme">🌙</div>
+        <header>
+            <h1>Dynamic Content Wall</h1>
+            <p>A demonstration of the mixed-strategy embed system.</p>
+        </header>
+        
+        <section>
+            <form id="embed-form">
+                <input type="url" id="url-input" placeholder="Paste a URL and click Add" required>
+                <button type="submit">Add</button>
+            </form>
+        </section>
+
+        <section id="embed-wall">
+            <p class="placeholder-text">Your added content will appear here.</p>
+        </section>
+    </main>
+
+    <script>
+        // --- App Initialization ---
+        document.addEventListener('DOMContentLoaded', () => {
+            const app = new EmbedApp();
+            app.init();
+        });
+
+        // --- Main Application Class ---
+        class EmbedApp {
+            constructor() {
+                this.themeSwitcher = document.getElementById('theme-switcher');
+                this.embedForm = document.getElementById('embed-form');
+                this.urlInput = document.getElementById('url-input');
+                this.addBtn = this.embedForm.querySelector('button');
+                this.embedWall = document.getElementById('embed-wall');
+            }
+
+            init() {
+                this.initTheme();
+                this.embedForm.addEventListener('submit', this.handleSubmit.bind(this));
+                this.embedWall.addEventListener('click', this.handleWallClick.bind(this));
+            }
+
+            // --- Theme Logic ---
+            initTheme() {
+                const savedTheme = localStorage.getItem('theme') || 'light';
+                document.documentElement.setAttribute('data-theme', savedTheme);
+                this.themeSwitcher.textContent = savedTheme === 'dark' ? '☀️' : '🌙';
+                this.themeSwitcher.addEventListener('click', this.toggleTheme.bind(this));
+            }
+
+            toggleTheme() {
+                const newTheme = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+                document.documentElement.setAttribute('data-theme', newTheme);
+                localStorage.setItem('theme', newTheme);
+                this.themeSwitcher.textContent = newTheme === 'dark' ? '☀️' : '🌙';
+            }
+
+            // --- Form & Submission Logic ---
+            async handleSubmit(event) {
+                event.preventDefault();
+                const url = this.urlInput.value.trim();
+                if (!url) return;
+
+                this.toggleFormState(true); // Disable form
+
+                const cardData = UrlParser.parse(url);
+                if (cardData) {
+                    await this.addCardToWall(cardData);
+                } else {
+                    alert('Invalid or unsupported URL.');
+                }
+                
+                this.urlInput.value = '';
+                this.toggleFormState(false); // Enable form
+            }
+            
+            toggleFormState(isLoading) {
+                this.addBtn.disabled = isLoading;
+                this.urlInput.disabled = isLoading;
+                this.addBtn.textContent = isLoading ? 'Adding...' : 'Add';
+            }
+
+            // --- Wall & Card Management ---
+            addCardToWall(cardData) {
+                return new Promise(resolve => {
+                    const placeholder = this.embedWall.querySelector('.placeholder-text');
+                    if (placeholder) placeholder.remove();
+
+                    const cardHTML = cardData.type === 'iframe' 
+                        ? UI.createIframeCard(cardData) 
+                        : UI.createLinkPreviewCard(cardData);
+
+                    const wrapper = document.createElement('div');
+                    wrapper.className = 'embed-wrapper';
+                    wrapper.innerHTML = cardHTML;
+                    
+                    this.embedWall.prepend(wrapper);
+                    setTimeout(resolve, 400); // Wait for animation
+                });
+            }
+
+            handleWallClick(event) {
+                if (event.target.classList.contains('remove-btn')) {
+                    const wrapper = event.target.closest('.embed-wrapper');
+                    if (wrapper) this.removeCardFromWall(wrapper);
+                }
+            }
+
+            removeCardFromWall(wrapper) {
+                wrapper.classList.add('removing');
+                wrapper.addEventListener('transitionend', () => {
+                    wrapper.remove();
+                    if (this.embedWall.children.length === 0) {
+                        this.embedWall.innerHTML = '<p class="placeholder-text">Your added content will appear here.</p>';
+                    }
+                });
+            }
+        }
+
+        // --- Static UI Generation Class ---
+        class UI {
+            static createIframeCard({ service, src }) {
+                return `
+                    <article class="embed-card">
+                        <header class="card-header">${service} Embed</header>
+                        <div class="card-content">
+                            <iframe src="${src}" title="${service} Embed" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>
+                        </div>
+                    </article>
+                `;
+            }
+
+            static createLinkPreviewCard({ title, description, href, image }) {
+                return `
+                    <a href="${href}" target="_blank" rel="noopener noreferrer" class="link-preview-card">
+                        <img class="link-preview-img" src="${image}" alt="${title} Preview">
+                        <div class="link-preview-text">
+                            <h3>${title}</h3>
+                            <p>${description}</p>
+                            <p class="url-base">${href}</p>
+                        </div>
+                    </a>
+                `;
+            }
+        }
+
+        // --- Static URL Parsing Class ---
+        class UrlParser {
+            static parse(url) {
+                try {
+                    const urlObject = new URL(url);
+                    const parsers = [this.parseYouTube, this.parseBilibili, this.parseFigma, this.parseCodePen];
+                    for (const parser of parsers) {
+                        const result = parser(urlObject);
+                        if (result) return result;
+                    }
+                    // Fallback for any other valid URL
+                    return this.createGenericPreview(urlObject);
+                } catch (e) {
+                    return null;
+                }
+            }
+
+            static parseYouTube(url) {
+                if (url.hostname.includes('youtube.com') || url.hostname.includes('youtu.be')) {
+                    const videoId = url.searchParams.get('v') || url.pathname.split('/').pop();
+                    if (videoId) return { type: 'iframe', service: 'YouTube', src: `https://www.youtube.com/embed/${videoId}` };
+                }
+                return null;
+            }
+
+            static parseBilibili(url) {
+                if (url.hostname.includes('bilibili.com')) {
+                    const match = url.pathname.match(/video\/(BV[a-zA-Z0-9_]+)/);
+                    if (match && match[1]) return { type: 'iframe', service: 'Bilibili', src: `//player.bilibili.com/player.html?bvid=${match[1]}&page=1` };
+                }
+                return null;
+            }
+
+            static parseFigma(url) {
+                if (url.hostname.includes('figma.com')) {
+                    return { type: 'iframe', service: 'Figma', src: `https://www.figma.com/embed?embed_host=share&url=${encodeURIComponent(url.href)}` };
+                }
+                return null;
+            }
+
+            static parseCodePen(url) {
+                if (url.hostname.includes('codepen.io')) {
+                    const match = url.pathname.match(/\/([a-zA-Z0-9_-]+)\/pen\/([a-zA-Z0-9_-]+)/);
+                    if (match) return { type: 'iframe', service: 'CodePen', src: `https://codepen.io/${match[1]}/embed/${match[2]}` };
+                }
+                return null;
+            }
+
+            static createGenericPreview(url) {
+                return {
+                    type: 'preview',
+                    title: url.hostname.replace('www.', ''),
+                    description: `A link to an external resource. In a real app, this summary would be fetched from the website's metadata. Click to visit.`,
+                    href: url.href,
+                    image: `https://www.google.com/s2/favicons?domain=${url.hostname}&sz=128`
+                };
+            }
+        }
+
+    </script>
+
+</body>
+</html>

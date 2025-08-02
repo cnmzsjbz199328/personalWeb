@@ -1,0 +1,466 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Microsoft YaHei', sans-serif;
+    background: linear-gradient(135deg, #87CEEB 0%, #98FB98 50%, #F0E68C 100%);
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+.container {
+    display: flex;
+    min-height: 100vh;
+    max-width: 1400px;
+    margin: 0 auto;
+    box-shadow: 0 0 30px rgba(0,0,0,0.1);
+}
+
+/* 侧边栏样式 */
+.sidebar {
+    width: 350px;
+    background: linear-gradient(180deg, #8FBC8F 0%, #6B8E23 100%);
+    padding: 2rem 1.5rem;
+    box-shadow: 3px 0 15px rgba(0,0,0,0.2);
+    position: relative;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+.sidebar::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="20" cy="20" r="2" fill="rgba(255,255,255,0.1)"/><circle cx="70" cy="40" r="1.5" fill="rgba(255,255,255,0.08)"/><circle cx="40" cy="70" r="1" fill="rgba(255,255,255,0.06)"/></svg>');
+    animation: float 20s linear infinite;
+    pointer-events: none;
+}
+
+@keyframes float {
+    0% { transform: translateY(0) rotate(0deg); }
+    100% { transform: translateY(-100px) rotate(360deg); }
+}
+
+.sidebar-title {
+    color: #2F4F2F;
+    font-size: 1.5rem;
+    font-weight: bold;
+    margin-bottom: 2rem;
+    text-align: center;
+    text-shadow: 2px 2px 4px rgba(255,255,255,0.3);
+    position: relative;
+    z-index: 1;
+}
+
+.project-nav {
+    list-style: none;
+    position: relative;
+    z-index: 1;
+}
+
+.project-item {
+    margin-bottom: 1rem;
+    transform: translateX(-10px);
+    opacity: 0;
+    animation: slideIn 0.6s ease-out forwards;
+}
+
+.project-item:nth-child(1) { animation-delay: 0.1s; }
+.project-item:nth-child(2) { animation-delay: 0.2s; }
+.project-item:nth-child(3) { animation-delay: 0.3s; }
+.project-item:nth-child(4) { animation-delay: 0.4s; }
+.project-item:nth-child(5) { animation-delay: 0.5s; }
+.project-item:nth-child(6) { animation-delay: 0.6s; }
+.project-item:nth-child(7) { animation-delay: 0.7s; }
+.project-item:nth-child(8) { animation-delay: 0.8s; }
+
+@keyframes slideIn {
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+.project-button {
+    display: block;
+    width: 100%;
+    padding: 1rem 1.5rem;
+    background: linear-gradient(145deg, #98FB98, #90EE90);
+    color: #2F4F2F;
+    text-decoration: none;
+    border-radius: 20px;
+    border: 3px solid #228B22;
+    font-weight: bold;
+    transition: all 0.3s ease;
+    box-shadow: 
+        0 5px 15px rgba(0,0,0,0.2),
+        inset 0 2px 5px rgba(255,255,255,0.3);
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    text-align: left;
+}
+
+.project-button.active {
+    background: linear-gradient(145deg, #ADFF2F, #98FB98);
+    transform: translateY(-2px) scale(1.02);
+    box-shadow: 
+        0 8px 25px rgba(0,0,0,0.3),
+        inset 0 2px 8px rgba(255,255,255,0.4);
+}
+
+.project-button::before {
+    content: attr(data-icon);
+    position: absolute;
+    left: 1rem;
+    font-size: 1.2rem;
+    transition: transform 0.3s ease;
+}
+
+.project-button .project-title {
+    margin-left: 2.5rem;
+    font-size: 1rem;
+    font-weight: bold;
+    margin-bottom: 0.3rem;
+}
+
+.project-button .project-brief {
+    margin-left: 2.5rem;
+    font-size: 0.8rem;
+    opacity: 0.8;
+    line-height: 1.3;
+}
+
+.project-button:hover {
+    transform: translateY(-3px) scale(1.02);
+    box-shadow: 
+        0 8px 25px rgba(0,0,0,0.3),
+        inset 0 2px 8px rgba(255,255,255,0.4);
+    background: linear-gradient(145deg, #ADFF2F, #98FB98);
+}
+
+.project-button:hover::before {
+    transform: scale(1.3) rotate(10deg);
+}
+
+/* 主内容区域 */
+.main-content {
+    flex: 1;
+    background: linear-gradient(135deg, #F0FFFF 0%, #E0FFFF 50%, #B0E0E6 100%);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.main-content::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><path d="M20,50 Q50,20 80,50 T140,50" stroke="rgba(100,149,237,0.1)" stroke-width="2" fill="none"/><path d="M40,100 Q70,70 100,100 T160,100" stroke="rgba(100,149,237,0.08)" stroke-width="2" fill="none"/></svg>') repeat;
+    animation: drift 30s linear infinite;
+    pointer-events: none;
+}
+
+@keyframes drift {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-200px); }
+}
+
+.content-wrapper {
+    padding: 3rem;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    z-index: 1;
+}
+
+.welcome-section {
+    background: linear-gradient(145deg, rgba(255,255,255,0.9), rgba(240,248,255,0.9));
+    border-radius: 30px;
+    padding: 3rem;
+    box-shadow: 
+        0 10px 30px rgba(0,0,0,0.1),
+        inset 0 1px 5px rgba(255,255,255,0.8);
+    border: 2px solid rgba(100,149,237,0.3);
+    position: relative;
+    overflow: hidden;
+    text-align: center;
+}
+
+.welcome-section::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -50%;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle, rgba(135,206,235,0.1) 0%, transparent 70%);
+    animation: rotate 20s linear infinite;
+}
+
+@keyframes rotate {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+.main-title {
+    font-size: 2.5rem;
+    color: #2F4F4F;
+    margin-bottom: 1rem;
+    text-shadow: 2px 2px 6px rgba(0,0,0,0.1);
+    position: relative;
+    z-index: 1;
+}
+
+.subtitle {
+    font-size: 1.2rem;
+    color: #4682B4;
+    line-height: 1.6;
+    position: relative;
+    z-index: 1;
+}
+
+/* 项目详情展示区域 */
+.project-detail {
+    flex: 1;
+    background: linear-gradient(145deg, rgba(255,255,255,0.8), rgba(245,255,250,0.8));
+    border-radius: 25px;
+    padding: 2.5rem;
+    box-shadow: 
+        0 8px 25px rgba(0,0,0,0.1),
+        inset 0 1px 3px rgba(255,255,255,0.6);
+    border: 2px solid rgba(152,251,152,0.3);
+    position: relative;
+    display: none;
+    overflow-y: auto;
+}
+
+.project-detail.active {
+    display: block;
+    animation: fadeInUp 0.5s ease-out;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.detail-header {
+    text-align: center;
+    margin-bottom: 2rem;
+    position: relative;
+}
+
+.detail-icon {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+    display: block;
+}
+
+.detail-title {
+    font-size: 2.2rem;
+    color: #2F4F2F;
+    margin-bottom: 0.5rem;
+    font-weight: bold;
+}
+
+.detail-subtitle {
+    font-size: 1.1rem;
+    color: #4682B4;
+    margin-bottom: 1.5rem;
+    font-style: italic;
+}
+
+.detail-section {
+    margin-bottom: 2rem;
+}
+
+.section-title {
+    font-size: 1.4rem;
+    color: #2F4F2F;
+    margin-bottom: 1rem;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.section-content {
+    background: rgba(255,255,255,0.7);
+    padding: 1.5rem;
+    border-radius: 15px;
+    border: 1px solid rgba(152,251,152,0.3);
+    line-height: 1.6;
+    color: #2F4F4F;
+}
+
+.tech-stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    margin-top: 1rem;
+}
+
+.tech-item {
+    background: linear-gradient(145deg, #90EE90, #98FB98);
+    color: #2F4F2F;
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: bold;
+    border: 2px solid #32CD32;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.project-links {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    margin-top: 2rem;
+}
+
+.project-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: linear-gradient(145deg, #4169E1, #6495ED);
+    color: white;
+    padding: 0.8rem 1.5rem;
+    border-radius: 15px;
+    text-decoration: none;
+    font-weight: bold;
+    transition: all 0.3s ease;
+    box-shadow: 0 5px 15px rgba(65,105,225,0.3);
+}
+
+.project-link:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(65,105,225,0.4);
+}
+
+.project-link.github {
+    background: linear-gradient(145deg, #333, #555);
+}
+
+.project-link.demo {
+    background: linear-gradient(145deg, #32CD32, #228B22);
+}
+
+/* 响应式设计 */
+@media (max-width: 1024px) {
+    .sidebar {
+        width: 300px;
+    }
+}
+
+@media (max-width: 768px) {
+    .container {
+        flex-direction: column;
+    }
+    
+    .sidebar {
+        width: 100%;
+        padding: 1rem;
+        max-height: 40vh;
+    }
+    
+    .content-wrapper {
+        padding: 1.5rem;
+    }
+    
+    .main-title {
+        font-size: 2rem;
+    }
+    
+    .detail-title {
+        font-size: 1.8rem;
+    }
+    
+    .project-links {
+        flex-direction: column;
+        align-items: center;
+    }
+}
+
+/* 装饰性元素 */
+.floating-leaves {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.leaf {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    background: #90EE90;
+    border-radius: 0 100% 0 100%;
+    animation: fall linear infinite;
+}
+
+.leaf:nth-child(1) {
+    left: 10%;
+    animation-duration: 8s;
+    animation-delay: 0s;
+}
+
+.leaf:nth-child(2) {
+    left: 30%;
+    animation-duration: 12s;
+    animation-delay: 2s;
+}
+
+.leaf:nth-child(3) {
+    left: 60%;
+    animation-duration: 10s;
+    animation-delay: 4s;
+}
+
+.leaf:nth-child(4) {
+    left: 80%;
+    animation-duration: 14s;
+    animation-delay: 6s;
+}
+
+@keyframes fall {
+    0% {
+        transform: translateY(-100vh) rotate(0deg);
+        opacity: 1;
+    }
+    100% {
+        transform: translateY(100vh) rotate(360deg);
+        opacity: 0;
+    }
+}
+
+@keyframes sparkle {
+    0% {
+        transform: scale(0) rotate(0deg);
+        opacity: 1;
+    }
+    100% {
+        transform: scale(1.5) rotate(180deg);
+        opacity: 0;
+    }
+}

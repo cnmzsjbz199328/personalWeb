@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的项目森林 | 个人作品集</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="floating-leaves">
+        <div class="leaf"></div>
+        <div class="leaf"></div>
+        <div class="leaf"></div>
+        <div class="leaf"></div>
+    </div>
+
+    <div class="container">
+        <nav class="sidebar">
+            <h2 class="sidebar-title">🌿 我的项目森林</h2>
+            <ul class="project-nav">
+                <li class="project-item">
+                    <button class="project-button" data-icon="🎨" onclick="showProject('creative-canvas')">
+                        <div class="project-title">创意画板</div>
+                        <div class="project-brief">在线绘画应用，支持多种画笔和图层</div>
+                    </button>
+                </li>
+                <li class="project-item">
+                    <button class="project-button" data-icon="🌙" onclick="showProject('sky-diary')">
+                        <div class="project-title">天空之城日记</div>
+                        <div class="project-brief">灵感来源于宫崎骏电影的日记应用</div>
+                    </button>
+                </li>
+                <li class="project-item">
+                    <button class="project-button" data-icon="🎵" onclick="showProject('forest-music')">
+                        <div class="project-title">森林音乐盒</div>
+                        <div class="project-brief">结合自然音效的音乐播放器</div>
+                    </button>
+                </li>
+                <li class="project-item">
+                    <button class="project-button" data-icon="🌸" onclick="showProject('sakura-calendar')">
+                        <div class="project-title">樱花日历</div>
+                        <div class="project-brief">充满诗意的移动端日历应用</div>
+                    </button>
+                </li>
+                <li class="project-item">
+                    <button class="project-button" data-icon="🌿" onclick="showProject('plant-ai')">
+                        <div class="project-title">植物识别助手</div>
+                        <div class="project-brief">基于深度学习的植物识别应用</div>
+                    </button>
+                </li>
+                <li class="project-item">
+                    <button class="project-button" data-icon="🏰" onclick="showProject('castle-game')">
+                        <div class="project-title">天空之城探险</div>
+                        <div class="project-brief">2D平台跳跃游戏，充满吉卜力风格</div>
+                    </button>
+                </li>
+                <li class="project-item">
+                    <button class="project-button" data-icon="⚡" onclick="showProject('code-wand')">
+                        <div class="project-title">代码魔法棒</div>
+                        <div class="project-brief">提高开发效率的VS Code插件</div>
+                    </button>
+                </li>
+                <li class="project-item">
+                    <button class="project-button" data-icon="📚" onclick="showProject('knowledge-garden')">
+                        <div class="project-title">知识花园</div>
+                        <div class="project-brief">个人知识管理系统</div>
+                    </button>
+                </li>
+            </ul>
+        </nav>
+
+        <main class="main-content">
+            <div class="content-wrapper">
+                <!-- 欢迎页面 -->
+                <section class="welcome-section" id="welcome-section">
+                    <h1 class="main-title">✨ 欢迎来到我的项目森林</h1>
+                    <p class="subtitle">
+                        这里收藏着我在技术路上种下的每一颗种子，从简单的想法到完整的应用，
+                        每个项目都承载着学习的快乐和创造的激情。<br><br>
+                        点击左侧的项目，探索每个作品背后的故事和技术实现！
+                    </p>
+                </section>
+
+                <!-- 项目详情页面模板 -->
+                <section class="project-detail" id="project-detail">
+                    <!-- 项目详情内容将通过JavaScript动态生成 -->
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

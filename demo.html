@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的项目森林 | 个人作品集</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #87CEEB 0%, #98FB98 50%, #F0E68C 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+            max-width: 1400px;
+            margin: 0 auto;
+            box-shadow: 0 0 30px rgba(0,0,0,0.1);
+        }
+
+        /* 侧边栏样式 */
+        .sidebar {
+            width: 350px;
+            background: linear-gradient(180deg, #8FBC8F 0%, #6B8E23 100%);
+            padding: 2rem 1.5rem;
+            box-shadow: 3px 0 15px rgba(0,0,0,0.2);
+            position: relative;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+
+        .sidebar::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="20" cy="20" r="2" fill="rgba(255,255,255,0.1)"/><circle cx="70" cy="40" r="1.5" fill="rgba(255,255,255,0.08)"/><circle cx="40" cy="70" r="1" fill="rgba(255,255,255,0.06)"/></svg>');
+            animation: float 20s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0) rotate(0deg); }
+            100% { transform: translateY(-100px) rotate(360deg); }
+        }
+
+        .sidebar-title {
+            color: #2F4F2F;
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 2rem;
+            text-align: center;
+            text-shadow: 2px 2px 4px rgba(255,255,255,0.3);
+            position: relative;
+            z-index: 1;
+        }
+
+        .project-nav {
+            list-style: none;
+            position: relative;
+            z-index: 1;
+        }
+
+        .project-item {
+            margin-bottom: 1rem;
+            transform: translateX(-10px);
+            opacity: 0;
+            animation: slideIn 0.6s ease-out forwards;
+        }
+
+        .project-item:nth-child(1) { animation-delay: 0.1s; }
+        .project-item:nth-child(2) { animation-delay: 0.2s; }
+        .project-item:nth-child(3) { animation-delay: 0.3s; }
+        .project-item:nth-child(4) { animation-delay: 0.4s; }
+        .project-item:nth-child(5) { animation-delay: 0.5s; }
+        .project-item:nth-child(6) { animation-delay: 0.6s; }
+        .project-item:nth-child(7) { animation-delay: 0.7s; }
+        .project-item:nth-child(8) { animation-delay: 0.8s; }
+
+        @keyframes slideIn {
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .project-button {
+            display: block;
+            width: 100%;
+            padding: 1rem 1.5rem;
+            background: linear-gradient(145deg, #98FB98, #90EE90);
+            color: #2F4F2F;
+            text-decoration: none;
+            border-radius: 20px;
+            border: 3px solid #228B22;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 
+                0 5px 15px rgba(0,0,0,0.2),
+                inset 0 2px 5px rgba(255,255,255,0.3);
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            text-align: left;
+        }
+
+        .project-button.active {
+            background: linear-gradient(145deg, #ADFF2F, #98FB98);
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 
+                0 8px 25px rgba(0,0,0,0.3),
+                inset 0 2px 8px rgba(255,255,255,0.4);
+        }
+
+        .project-button::before {
+            content: attr(data-icon);
+            position: absolute;
+            left: 1rem;
+            font-size: 1.2rem;
+            transition: transform 0.3s ease;
+        }
+
+        .project-button .project-title {
+            margin-left: 2.5rem;
+            font-size: 1rem;
+            font-weight: bold;
+            margin-bottom: 0.3rem;
+        }
+
+        .project-button .project-brief {
+            margin-left: 2.5rem;
+            font-size: 0.8rem;
+            opacity: 0.8;
+            line-height: 1.3;
+        }
+
+        .project-button:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 
+                0 8px 25px rgba(0,0,0,0.3),
+                inset 0 2px 8px rgba(255,255,255,0.4);
+            background: linear-gradient(145deg, #ADFF2F, #98FB98);
+        }
+
+        .project-button:hover::before {
+            transform: scale(1.3) rotate(10deg);
+        }
+
+        /* 主内容区域 */
+        .main-content {
+            flex: 1;
+            background: linear-gradient(135deg, #F0FFFF 0%, #E0FFFF 50%, #B0E0E6 100%);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .main-content::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><path d="M20,50 Q50,20 80,50 T140,50" stroke="rgba(100,149,237,0.1)" stroke-width="2" fill="none"/><path d="M40,100 Q70,70 100,100 T160,100" stroke="rgba(100,149,237,0.08)" stroke-width="2" fill="none"/></svg>') repeat;
+            animation: drift 30s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes drift {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-200px); }
+        }
+
+        .content-wrapper {
+            padding: 3rem;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            z-index: 1;
+        }
+
+        .welcome-section {
+            background: linear-gradient(145deg, rgba(255,255,255,0.9), rgba(240,248,255,0.9));
+            border-radius: 30px;
+            padding: 3rem;
+            box-shadow: 
+                0 10px 30px rgba(0,0,0,0.1),
+                inset 0 1px 5px rgba(255,255,255,0.8);
+            border: 2px solid rgba(100,149,237,0.3);
+            position: relative;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        .welcome-section::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, rgba(135,206,235,0.1) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .main-title {
+            font-size: 2.5rem;
+            color: #2F4F4F;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 6px rgba(0,0,0,0.1);
+            position: relative;
+            z-index: 1;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #4682B4;
+            line-height: 1.6;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* 项目详情展示区域 */
+        .project-detail {
+            flex: 1;
+            background: linear-gradient(145deg, rgba(255,255,255,0.8), rgba(245,255,250,0.8));
+            border-radius: 25px;
+            padding: 2.5rem;
+            box-shadow: 
+                0 8px 25px rgba(0,0,0,0.1),
+                inset 0 1px 3px rgba(255,255,255,0.6);
+            border: 2px solid rgba(152,251,152,0.3);
+            position: relative;
+            display: none;
+            overflow-y: auto;
+        }
+
+        .project-detail.active {
+            display: block;
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .detail-header {
+            text-align: center;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+
+        .detail-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        .detail-title {
+            font-size: 2.2rem;
+            color: #2F4F2F;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+        }
+
+        .detail-subtitle {
+            font-size: 1.1rem;
+            color: #4682B4;
+            margin-bottom: 1.5rem;
+            font-style: italic;
+        }
+
+        .detail-section {
+            margin-bottom: 2rem;
+        }
+
+        .section-title {
+            font-size: 1.4rem;
+            color: #2F4F2F;
+            margin-bottom: 1rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .section-content {
+            background: rgba(255,255,255,0.7);
+            padding: 1.5rem;
+            border-radius: 15px;
+            border: 1px solid rgba(152,251,152,0.3);
+            line-height: 1.6;
+            color: #2F4F4F;
+        }
+
+        .tech-stack {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            margin-top: 1rem;
+        }
+
+        .tech-item {
+            background: linear-gradient(145deg, #90EE90, #98FB98);
+            color: #2F4F2F;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            border: 2px solid #32CD32;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .project-links {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 2rem;
+        }
+
+        .project-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: linear-gradient(145deg, #4169E1, #6495ED);
+            color: white;
+            padding: 0.8rem 1.5rem;
+            border-radius: 15px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(65,105,225,0.3);
+        }
+
+        .project-link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(65,105,225,0.4);
+        }
+
+        .project-link.github {
+            background: linear-gradient(145deg, #333, #555);
+        }
+
+        .project-link.demo {
+            background: linear-gradient(145deg, #32CD32, #228B22);
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 1024px) {
+            .sidebar {
+                width: 300px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                padding: 1rem;
+                max-height: 40vh;
+            }
+            
+            .content-wrapper {
+                padding: 1.5rem;
+            }
+            
+            .main-title {
+                font-size: 2rem;
+            }
+            
+            .detail-title {
+                font-size: 1.8rem;
+            }
+            
+            .project-links {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+
+        /* 装饰性元素 */
+        .floating-leaves {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .leaf {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: #90EE90;
+            border-radius: 0 100% 0 100%;
+            animation: fall linear infinite;
+        }
+
+        .leaf:nth-child(1) {
+            left: 10%;
+            animation-duration: 8s;
+            animation-delay: 0s;
+        }
+
+        .leaf:nth-child(2) {
+            left: 30%;
+            animation-duration: 12s;
+            animation-delay: 2s;
+        }
+
+        .leaf:nth-child(3) {
+            left: 60%;
+            animation-duration: 10s;
+            animation-delay: 4s;
+        }
+
+        .leaf:nth-child(4) {
+            left: 80%;
+            animation-duration: 14s;
+            animation-delay: 6s;
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(-100vh) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="floating-leaves">
+        <div class="leaf"></div>
+        <div class="leaf"></div>
+        <div class="leaf"></div>
+        <div class="leaf"></div>
+    </div>
+
+    <div class="container">
+        <nav class="sidebar">
+            <h2 class="sidebar-title">🌿 我的项目森林</h2>
+            <ul class="project-nav">
+                <li class="project-item">
+                    <button class="project-button" data-icon="🎨" onclick="showProject('creative-canvas')">
+                        <div class="project-title">创意画板</div>
+                        <div class="project-brief">在线绘画应用，支持多种画笔和图层</div>
+                    </button>
+                </li>
+                <li class="project-item">
+                    <button class="project-button" data-icon="🌙" onclick="showProject('sky-diary')">
+                        <div class="project-title">天空之城日记</div>
+                        <div class="project-brief">灵感来源于宫崎骏电影的日记应用</div>
+                    </button>
+                </li>
+                <li class="project-item">
+                    <button class="project-button" data-icon="🎵" onclick="showProject('forest-music')">
+                        <div class="project-title">森林音乐盒</div>
+                        <div class="project-brief">结合自然音效的音乐播放器</div>
+                    </button>
+                </li>
+                <li class="project-item">
+                    <button class="project-button" data-icon="🌸" onclick="showProject('sakura-calendar')">
+                        <div class="project-title">樱花日历</div>
+                        <div class="project-brief">充满诗意的移动端日历应用</div>
+                    </button>
+                </li>
+                <li class="project-item">
+                    <button class="project-button" data-icon="🌿" onclick="showProject('plant-ai')">
+                        <div class="project-title">植物识别助手</div>
+                        <div class="project-brief">基于深度学习的植物识别应用</div>
+                    </button>
+                </li>
+                <li class="project-item">
+                    <button class="project-button" data-icon="🏰" onclick="showProject('castle-game')">
+                        <div class="project-title">天空之城探险</div>
+                        <div class="project-brief">2D平台跳跃游戏，充满吉卜力风格</div>
+                    </button>
+                </li>
+                <li class="project-item">
+                    <button class="project-button" data-icon="⚡" onclick="showProject('code-wand')">
+                        <div class="project-title">代码魔法棒</div>
+                        <div class="project-brief">提高开发效率的VS Code插件</div>
+                    </button>
+                </li>
+                <li class="project-item">
+                    <button class="project-button" data-icon="📚" onclick="showProject('knowledge-garden')">
+                        <div class="project-title">知识花园</div>
+                        <div class="project-brief">个人知识管理系统</div>
+                    </button>
+                </li>
+            </ul>
+        </nav>
+
+        <main class="main-content">
+            <div class="content-wrapper">
+                <!-- 欢迎页面 -->
+                <section class="welcome-section" id="welcome-section">
+                    <h1 class="main-title">✨ 欢迎来到我的项目森林</h1>
+                    <p class="subtitle">
+                        这里收藏着我在技术路上种下的每一颗种子，从简单的想法到完整的应用，
+                        每个项目都承载着学习的快乐和创造的激情。<br><br>
+                        点击左侧的项目，探索每个作品背后的故事和技术实现！
+                    </p>
+                </section>
+
+                <!-- 项目详情页面模板 -->
+                <section class="project-detail" id="project-detail">
+                    <!-- 项目详情内容将通过JavaScript动态生成 -->
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // 项目详细数据
+        const projectData = {
+            'creative-canvas': {
+                icon: '🎨',
+                title: '创意画板',
+                subtitle: '释放你的艺术天赋，在数字世界中自由创作',
+                description: '这是一个功能丰富的在线绘画应用，灵感来源于传统的画布和颜料。用户可以使用各种画笔工具，调节透明度和大小，支持图层管理，让数字绘画变得简单而有趣。界面设计追求简洁优雅，让创作者能够专注于艺术本身。',
+                features: [
+                    '🖌️ 多种画笔工具：铅笔、画笔、马克笔、水彩笔',
+                    '🎨 丰富的调色板和颜色选择器',
+                    '📑 图层管理系统，支持混合模式',
+                    '↩️ 撤销/重做功能',
+                    '💾 作品保存和导出功能',
+                    '📱 响应式设计，支持触屏绘画'
+                ],
+                tech: ['React', 'Canvas API', 'WebGL', 'Fabric.js', 'Color.js'],
+                highlights: '使用Canvas API和WebGL实现了流畅的绘画体验，通过优化算法确保在高分辨率下也能保持良好的性能。',
+                github: 'https://github.com/username/creative-canvas',
+                demo: 'https://creative-canvas.demo.com'
+            },
+            'sky-diary': {
+                icon: '🌙',
+                title: '天空之城日记',
+                subtitle: '记录生活中的美好时光，就像宫崎骏电影中的温暖故事',
+                description: '灵感源自宫崎骏的《天空之城》，这个日记应用让用户能够记录日常生活中的点点滴滴。支持文字、图片、心情标签，还有天气记录功能。界面设计充满了吉卜力动画的温暖色调和细腻质感。',
+                features: [
+                    '📝 富文本编辑器，支持格式化文字',
+                    '📸 图片上传和相册管理',
+                    '😊 心情标签和情感分析',
+                    '🌤️ 自动天气记录',
+                    '🔍 智能搜索和标签分类',
+                    '📊 生活轨迹和心情统计'
+                ],
+                tech: ['Vue.js', 'Quill.js', 'Node.js', 'MongoDB', 'Express', 'Weather API'],
+                highlights: '采用渐进式Web应用(PWA)技术，支持离线写作。独特的心情分析算法能够帮助用户了解自己的情感变化趋势。',
+                github: 'https://github.com/username/sky-diary',
+                demo: 'https://sky-diary.demo.com'
+            },
+            'forest-music': {
+                icon: '🎵',
+                title: '森林音乐盒',
+                subtitle: '在代码的世界里，也要聆听大自然的声音',
+                description: '这个音乐播放器不仅能播放你喜爱的音乐，还能混合各种自然音效，如雨声、鸟鸣、海浪声等。设计理念是为程序员和创作者提供一个能够提高专注力的音频环境。',
+                features: [
+                    '🎧 高质量音频播放',
+                    '🌲 丰富的自然音效库',
+                    '🎛️ 音效混合器，可自定义环境音',
+                    '⏰ 专注计时器和番茄钟',
+                    '📜 播放列表管理',
+                    '🎨 可视化音频频谱'
+                ],
+                tech: ['JavaScript', 'Web Audio API', 'PWA', 'IndexedDB', 'Canvas'],
+                highlights: '使用Web Audio API实现了低延迟的音频处理，支持实时音效混合。通过机器学习算法分析用户的使用习惯，自动推荐适合的音乐和环境音搭配。',
+                github: 'https://github.com/username/forest-music',
+                demo: 'https://forest-music.demo.com'
+            },
+            'sakura-calendar': {
+                icon: '🌸',
+                title: '樱花日历',
+                subtitle: '让时间变得诗意，每一天都值得纪念',
+                description: '一个充满诗意的移动端日历应用，以樱花为主题，融合了日本传统美学和现代UI设计。不仅是日历，更是一个生活美学的记录工具。',
+                features: [
+                    '🌸 樱花主题动画效果',
+                    '📅 直观的日历视图',
+                    '📝 事件和待办事项管理',
+                    '🌙 农历和节气显示',
+                    '🎨 多种主题皮肤',
+                    '🔔 智能提醒系统'
+                ],
+                tech: ['React Native', 'Expo', 'AsyncStorage', 'Moment.js', 'Animated API'],
+                highlights: '采用React Native开发，实现了跨平台兼容。独特的樱花飘落动画使用了高性能的原生动画API，即使在低端设备上也能流畅运行。',
+                github: 'https://github.com/username/sakura-calendar',
+                demo: 'https://apps.apple.com/sakura-calendar'
+            },
+            'plant-ai': {
+                icon: '🌿',
+                title: '植物识别助手',
+                subtitle: '用AI的眼睛，认识身边的绿色朋友',
+                description: '基于深度学习的植物识别应用，用户只需拍摄植物照片，就能获得详细的植物信息，包括名称、习性、养护方法等。是园艺爱好者和植物学习者的好帮手。',
+                features: [
+                    '📷 拍照识别植物',
+                    '🧠 AI深度学习模型',
+                    '📖 详细的植物百科信息',
+                    '💡 个性化养护建议',
+                    '📊 识别历史记录',
+                    '🌱 植物成长追踪'
+                ],
+                tech: ['Python', 'TensorFlow', 'OpenCV', 'Flask', 'SQLite', 'React'],
+                highlights: '训练了一个包含超过10,000种植物的深度学习模型，识别准确率达到95%以上。使用迁移学习技术，大大减少了训练时间和计算资源需求。',
+                github: 'https://github.com/username/plant-ai',
+                demo: 'https://plant-ai.demo.com'
+            },
+            'castle-game': {
+                icon: '🏰',
+                title: '天空之城探险',
+                subtitle: '在像素世界中重现宫崎骏的奇幻之旅',
+                description: '一个2D平台跳跃游戏，玩家控制角色在天空之城中冒险。游戏充满了吉卜力动画的风格元素，包括飞行石、机器人兵、绿色植物等经典元素。',
+                features: [
+                    '🎮 流畅的平台跳跃玩法',
+                    '🎨 手绘风格的像素艺术',
+                    '🎵 原创的背景音乐',
+                    '🏰 多个关卡和隐藏区域',
+                    '⚡ 特殊能力和道具系统',
+                    '👥 本地多人合作模式'
+                ],
+                tech: ['Unity', 'C#', '2D Graphics', 'Unity Audio', 'Cinemachine'],
+                highlights: '使用Unity的2D工具链开发，实现了流畅的物理引擎和粒子效果。所有美术素材都是手工绘制，音乐也是原创作品，营造出浓厚的吉卜力风格氛围。',
+                github: 'https://github.com/username/castle-game',
+                demo: 'https://itch.io/castle-game'
+            },
+            'code-wand': {
+                icon: '⚡',
+                title: '代码魔法棒',
+                subtitle: '让编程变得更加高效和愉快',
+                description: '一个VS Code扩展插件，集成了多种提高开发效率的工具。包括智能代码生成、快速重构、美化工具等功能，是程序员的得力助手。',
+                features: [
+                    '🚀 智能代码片段生成',
+                    '🔧 一键代码重构',
+                    '🎨 代码格式化和美化',
+                    '📊 代码质量分析',
+                    '🔍 高级搜索和替换',
+                    '📝 自动文档生成'
+                ],
+                tech: ['TypeScript', 'VS Code API', 'Node.js', 'ESLint', 'Prettier'],
+                highlights: '插件已被超过10,000名开发者使用，在VS Code市场获得4.8星评分。通过分析用户编码习惯，能够智能推荐最适合的代码片段。',
+                github: 'https://github.com/username/code-wand',
+                demo: 'https://marketplace.visualstudio.com/code-wand'
+            },
+            'knowledge-garden': {
+                icon: '📚',
+                title: '知识花园',
+                subtitle: '种植知识的种子，收获智慧的果实',
+                description: '一个个人知识管理系统，帮助用户构建自己的知识网络。支持笔记整理、思维导图、知识图谱等功能，让学习变得更加系统化和可视化。',
+                features: [
+                    '📝 富文本笔记编辑',
+                    '🗺️ 交互式思维导图',
+                    '🔗 知识点关联和图谱',
+                    '🏷️ 智能标签系统',
+                    '🔍 全文搜索功能',
+                    '📊 学习进度统计'
+                ],
+                tech: ['Vue.js', 'D3.js', 'Firebase', 'Markdown', 'Elasticsearch'],
+                highlights: '使用图数据库存储知识关系，通过D3.js实现了美观的知识图谱可视化。集成了间隔重复算法，帮助用户更好地记忆和复习知识点。',
+                github: 'https://github.com/username/knowledge-garden',
+                demo: 'https://knowledge-garden.demo.com'
+            }
+        };
+
+        let currentProject = null;
+
+        // 显示项目详情
+        function showProject(projectId) {
+            const project = projectData[projectId];
+            if (!project) return;
+
+            currentProject = projectId;
+
+            // 更新按钮状态
+            document.querySelectorAll('.project-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.closest('.project-button').classList.add('active');
+
+            // 隐藏欢迎页面
+            document.getElementById('welcome-section').style.display = 'none';
+            
+            // 显示项目详情
+            const detailSection = document.getElementById('project-detail');
+            detailSection.innerHTML = generateProjectDetail(project);
+            detailSection.classList.add('active');
+        }
+
+        // 生成项目详情HTML
+        function generateProjectDetail(project) {
+            const featuresHtml = project.features.map(feature => 
+                `<div style="margin-bottom: 0.5rem; padding: 0.5rem; background: rgba(255,255,255,0.5); border-radius: 8px; border-left: 4px solid #32CD32;">${feature}</div>`
+            ).join('');
+
+            const techHtml = project.tech.map(tech => 
+                `<span class="tech-item">${tech}</span>`
+            ).join('');
+
+            return `
+                <div class="detail-header">
+                    <span class="detail-icon">${project.icon}</span>
+                    <h1 class="detail-title">${project.title}</h1>
+                    <p class="detail-subtitle">${project.subtitle}</p>
+                </div>
+
+                <div class="detail-section">
+                    <h3 class="section-title">
+                        <span>📖</span>
+                        项目简介
+                    </h3>
+                    <div class="section-content">
+                        ${project.description}
+                    </div>
+                </div>
+
+                <div class="detail-section">
+                    <h3 class="section-title">
+                        <span>✨</span>
+                        核心功能
+                    </h3>
+                    <div class="section-content">
+                        ${featuresHtml}
+                    </div>
+                </div>
+
+                <div class="detail-section">
+                    <h3 class="section-title">
+                        <span>🛠️</span>
+                        技术栈
+                    </h3>
+                    <div class="section-content">
+                        <div class="tech-stack">
+                            ${techHtml}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="detail-section">
+                    <h3 class="section-title">
+                        <span>🌟</span>
+                        项目亮点
+                    </h3>
+                    <div class="section-content">
+                        ${project.highlights}
+                    </div>
+                </div>
+
+                <div class="project-links">
+                    <a href="${project.github}" class="project-link github" target="_blank">
+                        <span>📁</span>
+                        查看源码
+                    </a>
+                    <a href="${project.demo}" class="project-link demo" target="_blank">
+                        <span>🚀</span>
+                        在线演示
+                    </a>
+                </div>
+            `;
+        }
+
+        // 页面加载完成后的初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 添加页面加载动画
+            const items = document.querySelectorAll('.project-item');
+            items.forEach((item, index) => {
+                item.style.opacity = '0';
+                item.style.transform = 'translateX(-20px)';
+                setTimeout(() => {
+                    item.style.transition = 'all 0.6s ease';
+                    item.style.opacity = '1';
+                    item.style.transform = 'translateX(0)';
+                }, index * 100);
+            });
+
+            // 默认显示第一个项目
+            setTimeout(() => {
+                const firstButton = document.querySelector('.project-button');
+                if (firstButton) {
+                    firstButton.click();
+                }
+            }, 1000);
+        });
+
+        // 添加鼠标跟随效果
+        document.addEventListener('mousemove', function(e) {
+            // 创建鼠标跟随光点效果
+            if (Math.random() < 0.08) {
+                const sparkle = document.createElement('div');
+                sparkle.style.position = 'fixed';
+                sparkle.style.left = e.clientX + 'px';
+                sparkle.style.top = e.clientY + 'px';
+                sparkle.style.width = '4px';
+                sparkle.style.height = '4px';
+                sparkle.style.background = '#90EE90';
+                sparkle.style.borderRadius = '50%';
+                sparkle.style.pointerEvents = 'none';
+                sparkle.style.zIndex = '9999';
+                sparkle.style.animation = 'sparkle 1.5s ease-out forwards';
+                
+                document.body.appendChild(sparkle);
+                
+                setTimeout(() => {
+                    sparkle.remove();
+                }, 1500);
+            }
+        });
+
+        // 添加sparkle动画
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes sparkle {
+                0% {
+                    transform: scale(0) rotate(0deg);
+                    opacity: 1;
+                }
+                100% {
+                    transform: scale(1.5) rotate(180deg);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // 添加键盘导航支持
+        document.addEventListener('keydown', function(e) {
+            const projects = Object.keys(projectData);
+            const currentIndex = projects.indexOf(currentProject);
+            
+            if (e.key === 'ArrowUp' && currentIndex > 0) {
+                e.preventDefault();
+                const prevProject = projects[currentIndex - 1];
+                const prevButton = document.querySelector(`[onclick="showProject('${prevProject}')"]`);
+                if (prevButton) prevButton.click();
+            } else if (e.key === 'ArrowDown' && currentIndex < projects.length - 1) {
+                e.preventDefault();
+                const nextProject = projects[currentIndex + 1];
+                const nextButton = document.querySelector(`[onclick="showProject('${nextProject}')"]`);
+                if (nextButton) nextButton.click();
+            }
+        });
+    </script>
+</body>
+</html>
