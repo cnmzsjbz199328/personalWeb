@@ -45,12 +45,42 @@ function generateProjectDetail(project) {
         <div class="detail-section">
             <div class="section-content">
                 <div class="website-preview">
+                    <div class="url-input-container">
+                        <div class="url-input-row">
+                            <input 
+                                type="url" 
+                                id="website-url-input"
+                                class="website-url-input"
+                                placeholder="输入网站URL (例如: https://example.com)"
+                                value="${project.demo}"
+                            />
+                            <button 
+                                onclick="loadWebsite()"
+                                class="load-button"
+                            >
+                                加载
+                            </button>
+                            <button 
+                                onclick="resetToDefault()"
+                                class="reset-button"
+                            >
+                                重置
+                            </button>
+                        </div>
+                        <div id="loading-indicator" class="loading-indicator">
+                            🔄 正在加载网站...
+                        </div>
+                        <div id="error-message" class="error-message"></div>
+                    </div>
                     <iframe 
+                        id="website-iframe"
+                        class="website-iframe"
                         src="${project.demo}" 
                         frameborder="0" 
-                        style="width: 100%; height: 500px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2);"
-                        sandbox="allow-scripts allow-same-origin"
-                        loading="lazy">
+                        sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
+                        loading="lazy"
+                        onload="handleIframeLoad()"
+                        onerror="handleIframeError()">
                     </iframe>
                 </div>
             </div>
@@ -77,6 +107,80 @@ function generateProjectDetail(project) {
             </a>
         </div>
     `;
+}
+
+// 加载网站到iframe
+function loadWebsite() {
+    const input = document.getElementById('website-url-input');
+    const iframe = document.getElementById('website-iframe');
+    const loadingIndicator = document.getElementById('loading-indicator');
+    const errorMessage = document.getElementById('error-message');
+    
+    const url = input.value.trim();
+    
+    // 隐藏之前的消息
+    loadingIndicator.style.display = 'none';
+    errorMessage.style.display = 'none';
+    
+    // 验证URL
+    if (!url) {
+        showError('请输入有效的网站URL');
+        return;
+    }
+    
+    // 添加协议前缀（如果没有的话）
+    let finalUrl = url;
+    if (!url.startsWith('http://') && !url.startsWith('https://')) {
+        finalUrl = 'https://' + url;
+        input.value = finalUrl;
+    }
+    
+    // 显示加载状态
+    loadingIndicator.style.display = 'block';
+    
+    // 更新iframe
+    iframe.src = finalUrl;
+}
+
+// 重置到默认网站
+function resetToDefault() {
+    if (!currentProject) return;
+    
+    const project = projectData[currentProject];
+    const input = document.getElementById('website-url-input');
+    const iframe = document.getElementById('website-iframe');
+    
+    input.value = project.demo;
+    iframe.src = project.demo;
+    
+    // 隐藏消息
+    document.getElementById('loading-indicator').style.display = 'none';
+    document.getElementById('error-message').style.display = 'none';
+}
+
+// iframe加载完成处理
+function handleIframeLoad() {
+    const loadingIndicator = document.getElementById('loading-indicator');
+    if (loadingIndicator) {
+        loadingIndicator.style.display = 'none';
+    }
+}
+
+// iframe加载错误处理
+function handleIframeError() {
+    showError('无法加载该网站，可能是由于CORS限制或网站不存在');
+}
+
+// 显示错误消息
+function showError(message) {
+    const loadingIndicator = document.getElementById('loading-indicator');
+    const errorMessage = document.getElementById('error-message');
+    
+    if (loadingIndicator) loadingIndicator.style.display = 'none';
+    if (errorMessage) {
+        errorMessage.textContent = message;
+        errorMessage.style.display = 'block';
+    }
 }
 
 // 页面加载完成后的初始化
@@ -141,5 +245,9 @@ document.addEventListener('keydown', function(e) {
         const nextProject = projects[currentIndex + 1];
         const nextButton = document.querySelector(`[onclick="showProject('${nextProject}')"]`);
         if (nextButton) nextButton.click();
+    } else if (e.key === 'Enter' && document.activeElement && document.activeElement.id === 'website-url-input') {
+        e.preventDefault();
+        loadWebsite();
+        return;
     }
 });
